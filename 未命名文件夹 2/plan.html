@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="nav-brand">
+      <img src="font.png" alt="Walking on Country" class="nav-logo">
+    </div>
+    
+    <!-- 移动端汉堡菜单按钮 -->
+    <input type="checkbox" id="nav-toggle" class="nav-toggle">
+    <label for="nav-toggle" class="nav-toggle-label">
+      <span></span>
+      <span></span>
+      <span></span>
+    </label>
+    
+    <!-- 导航菜单 -->
+    <div class="nav-menu">
+      <a href="index.html" class="nav-link">Home Page</a>
+      <a href="story.html" class="nav-link">Story</a>
+      <a href="cultural.html" class="nav-link">Cultural & Experience</a>
+      <a href="plan.html" class="nav-link active">Plan Trip</a>
+      <a href="connect.html" class="nav-link">Connect & Support</a>
+    </div>
+  </div>
+</nav>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Plan your Blue Mountains visit: route recommendations tailored by time, difficulty and audience.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <title>Plan Your Visit - Blue Mountains</title>
+  
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://walkingoncountry.com.au/plan.html">
+  <meta property="og:title" content="Plan Your Visit - Blue Mountains">
+  <meta property="og:description" content="Plan your Blue Mountains visit with personalized route recommendations based on time, difficulty, and your group type.">
+  <meta property="og:image" content="https://walkingoncountry.com.au/images/plan your visit 1.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_AU">
+  
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://walkingoncountry.com.au/plan.html">
+  <meta name="twitter:title" content="Plan Your Visit - Blue Mountains">
+  <meta name="twitter:description" content="Plan your Blue Mountains visit with personalized route recommendations based on time, difficulty, and your group type.">
+  <meta name="twitter:image" content="https://walkingoncountry.com.au/images/plan your visit 1.jpg">
+  
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* 弹窗相关样式 */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+    
+    .modal-overlay:target {
+      display: flex;
+    }
+    
+    .modal {
+      background: white;
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1a202c;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #718096;
+      padding: 0.25rem;
+      border-radius: 4px;
+    }
+    
+    .modal-close:hover {
+      background: #f7fafc;
+      color: #2d3748;
+    }
+    
+    .modal-body {
+      padding: 1.5rem;
+    }
+    
+    /* 难度选择样式 */
+    .difficulty-radio {
+      display: none;
+    }
+    
+    .difficulty-btn {
+      background: white;
+      border: 2px solid #e2e8f0;
+      padding: 0.8rem;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      display: block;
+      width: 100%;
+    }
+    
+    .difficulty-btn:hover {
+      border-color: #3182ce;
+      background: #f7fafc;
+    }
+    
+    .difficulty-radio:checked + .difficulty-btn {
+      background: #ebf8ff;
+      border-color: #3182ce;
+      color: #2c5282;
+      font-weight: 600;
+    }
+    
+    /* 暗色模式适配 */
+    @media (prefers-color-scheme: dark) {
+      .modal {
+        background: #0f172a;
+        border: 1px solid rgba(255,255,255,0.1);
+      }
+      
+      .modal-title {
+        color: #f1f5f9;
+      }
+      
+      .modal-header {
+        border-bottom-color: rgba(255,255,255,0.1);
+      }
+      
+      .modal-close {
+        color: #cbd5e1;
+      }
+      
+      .modal-close:hover {
+        background: rgba(255,255,255,0.1);
+        color: #e5e7eb;
+      }
+      
+      .difficulty-btn {
+        background: #0b1220;
+        color: #e5e7eb;
+        border-color: #334155;
+      }
+      
+      .difficulty-btn:hover {
+        border-color: #3182ce;
+        background: rgba(49, 130, 206, 0.1);
+      }
+      
+      .difficulty-radio:checked + .difficulty-btn {
+        background: rgba(49, 130, 206, 0.2);
+        border-color: #3182ce;
+        color: #93c5fd;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-brand">Walking on Country</div>
+      <div class="nav-menu" id="primaryNavigation" role="navigation">
+        <a href="index.html" class="nav-link">Home Page</a>
+        <a href="story.html" class="nav-link">Story</a>
+        <a href="cultural.html" class="nav-link">Cultural & Experience</a>
+        <a href="plan.html" class="nav-link active">Plan Trip</a>
+        <a href="connect.html" class="nav-link">Connect & Support</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Plan Page -->
+  <div class="page-content" id="mainContent" tabindex="-1">
+    <div class="page-container">
+      <h1 class="page-title">Plan Your Visit</h1>
+
+      <div class="plan-header">
+        <div class="walk-cards">
+          <!-- Three Sisters Walk -->
+          <div class="walk-card">
+            <img
+              src="./assets/images/plan your visit 1.jpg"
+              alt="Three Sisters Walk" loading="lazy" decoding="async" sizes="(max-width: 768px) 90vw, 360px" srcset="./assets/images/plan your visit 1.jpg 480w, ./assets/images/plan your visit 1.jpg 800w">
+            <h3>Three Sisters Walk</h3>
+            <div class="walk-summary">
+              A family-friendly path from Echo Point to Three Sisters Bridge with breathtaking lookouts. Best at sunrise and sunset.
+            </div>
+            <a href="#three-sisters-modal" class="info-button">Learn More ↓</a>
+          </div>
+
+          <!-- Prince Henry Cliff Walk -->
+          <div class="walk-card">
+            <img
+              src="./assets/images/plan 2.jpg"
+              alt="Prince Henry Cliff Walk" loading="lazy" decoding="async" sizes="(max-width: 768px) 90vw, 360px" srcset="./assets/images/plan 2.jpg 480w, ./assets/images/plan 2.jpg 800w">
+            <h3>Prince Henry Cliff Walk</h3>
+            <div class="walk-summary">
+              Classic cliff-top trail linking multiple lookouts including Katoomba Falls and Leura Cascades. Various entry/exit points.
+            </div>
+            <a href="#phcw-modal" class="info-button">Learn More ↓</a>
+          </div>
+
+          <!-- Govetts Leap Lookout -->
+          <div class="walk-card">
+            <img
+              src="./assets/images/plan 3.webp"
+              alt="Govetts Leap Lookout" loading="lazy" decoding="async" sizes="(max-width: 768px) 90vw, 360px" srcset="./assets/images/plan 3.webp 480w, ./assets/images/plan 3.webp 800w">
+            <h3>Govetts Leap Lookout</h3>
+            <div class="walk-summary">
+              Iconic viewpoint over Grose Valley with tall waterfall. Short paths suitable for quick visits and photography.
+            </div>
+            <a href="#govetts-modal" class="info-button">Learn More ↓</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="plan-options">
+        <div class="option-section">
+          <h3 class="option-title">Select The Target Audience</h3>
+          <select id="audienceSelect" class="select-dropdown">
+            <option value="">Choose your group</option>
+            <option value="family">Family Tourists</option>
+            <option value="elderly">Elderly & Accessible Travelers</option>
+            <option value="couples">Couples / Friends</option>
+            <option value="adventure">Adventure Seekers</option>
+            <option value="cultural">Cultural & Educational Visitors</option>
+            <option value="limited">Tourists on Limited Time</option>
+          </select>
+          <div class="info-box">
+            Select your group type to see personalized recommendations for your Blue Mountains visit.
+          </div>
+        </div>
+
+        <div class="option-section">
+          <h3 class="option-title">Difficulty</h3>
+          <div class="difficulty-buttons">
+            <!-- 使用radio input实现单选 -->
+            <input type="radio" id="easy-difficulty" name="difficulty" class="difficulty-radio">
+            <label for="easy-difficulty" class="difficulty-btn">Easy Walk</label>
+            
+            <input type="radio" id="moderate-difficulty" name="difficulty" class="difficulty-radio">
+            <label for="moderate-difficulty" class="difficulty-btn">Moderate Walk</label>
+            
+            <input type="radio" id="challenging-difficulty" name="difficulty" class="difficulty-radio">
+            <label for="challenging-difficulty" class="difficulty-btn">Challenging Walk</label>
+          </div>
+          <div class="info-box">
+            Choose your preferred difficulty level to filter walking routes.
+          </div>
+        </div>
+
+        <div class="option-section">
+          <h3 class="option-title">Time (Hours)</h3>
+          <input type="number" id="timeInput" class="time-input" min="1" max="8" value="2">
+          <div class="time-tips">
+            <h4>Time Planning Tips:</h4>
+            <ul>
+              <li>Allow extra time for photography</li>
+              <li>Consider lunch and rest breaks</li>
+              <li>Check weather conditions</li>
+              <li>Start early to avoid crowds</li>
+            </ul>
+          </div>
+          <a href="#plan-summary" class="info-button">Confirm My Plan</a>
+        </div>
+      </div>
+
+      <section class="plan-recommendations">
+        <h3 class="option-title">Recommended Routes</h3>
+        <div class="recommendation-grid">
+          <div class="recommend-card">
+            <h4>Three Sisters Walk</h4>
+            <div class="recommend-meta">~45 min • Grade 2</div>
+            <div class="recommend-desc">Perfect for families and first-time visitors. Easy paved path with spectacular views.</div>
+          </div>
+          <div class="recommend-card">
+            <h4>Prince Henry Cliff Walk</h4>
+            <div class="recommend-meta">~2-3 hours • Grade 3</div>
+            <div class="recommend-desc">Iconic cliff-top trail with multiple lookouts and waterfall views.</div>
+          </div>
+          <div class="recommend-card">
+            <h4>Govetts Leap Lookout</h4>
+            <div class="recommend-meta">~30 min • Grade 1</div>
+            <div class="recommend-desc">Quick visit with dramatic valley views and waterfall photography opportunities.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Plan Summary Section -->
+      <div id="plan-summary" class="walk-expanded-details" style="margin-top: 2rem;">
+        <div class="text-card">
+          <div class="text-card-title">Your Blue Mountains Itinerary</div>
+          <div class="text-card-content">
+            <p>Based on your selections, here's a recommended plan for your visit:</p>
+            <ul style="margin-top: 1rem; padding-left: 1.5rem;">
+              <li><strong>Morning (9-11am):</strong> Start at Echo Point for Three Sisters Walk</li>
+              <li><strong>Lunch (11:30am-12:30pm):</strong> Enjoy local cuisine at Katoomba</li>
+              <li><strong>Afternoon (1-3pm):</strong> Explore Prince Henry Cliff Walk sections</li>
+              <li><strong>Late Afternoon (3:30-4:30pm):</strong> Visit Govetts Leap Lookout</li>
+            </ul>
+            <p style="margin-top: 1rem;"><strong>Tip:</strong> Remember to check weather conditions and wear appropriate footwear. Bring water and allow extra time for photography stops!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <p class="acknowledgment">
+        Acknowledgement Of Country: We Acknowledge The Traditional Custodians Of The Blue Mountains, The Gundungurra And
+        Dharug Peoples, And Pay Our Respects To Elders Past And Present.
+      </p>
+      <p class="copyright">
+        © 2025 Walking On Country — All Cultural Content Is Subject To The Authorization Of The Community And Public
+        Information.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Three Sisters Walk Modal -->
+  <div id="three-sisters-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Three Sisters Walk</div>
+        <a href="#" class="modal-close" aria-label="Close">×</a>
+      </div>
+      <div class="modal-body">
+        <div class="text-card">
+          <div class="text-card-title">Route Overview</div>
+          <div class="text-card-content">
+            Starting from Echo Point Lookout, this accessible walk follows a well-maintained path to the Three Sisters Bridge. The trail is approximately 1.5 kilometers return, taking about 30-45 minutes at a leisurely pace.
+          </div>
+        </div>
+        <div class="text-card">
+          <div class="text-card-title">Highlights</div>
+          <div class="text-card-content">
+            • Panoramic views of Jamison Valley<br>
+            • Close-up views of the iconic Three Sisters rock formation<br>
+            • Sunrise and sunset photography opportunities<br>
+            • Wheelchair accessible sections<br>
+            • Indigenous cultural interpretation signs along the path
+          </div>
+        </div>
+        <div class="text-card">
+          <div class="text-card-title">Best Time to Visit</div>
+          <div class="text-card-content">
+            Early morning (6-9am) offers the best lighting for photography and fewer crowds. Sunset (4-7pm depending on season) provides dramatic golden hour views.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prince Henry Cliff Walk Modal -->
+  <div id="phcw-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Prince Henry Cliff Walk</div>
+        <a href="#" class="modal-close" aria-label="Close">×</a>
+      </div>
+      <div class="modal-body">
+        <div class="text-card">
+          <div class="text-card-title">Trail Description</div>
+          <div class="text-card-content">
+            This iconic 7-kilometer cliff-top walk connects Katoomba to Leura, offering spectacular views throughout. The trail features over 30 lookouts, multiple waterfalls, and various entry/exit points allowing you to customize your journey.
+          </div>
+        </div>
+        <div class="text-card">
+          <div class="text-card-title">Key Stops</div>
+          <div class="text-card-content">
+            • Katoomba Falls Lookout - Cascading waterfall views<br>
+            • Echo Point - Famous Three Sisters viewpoint<br>
+            • Leura Cascades - Beautiful fern-lined waterfalls<br>
+            • Gordon Falls Reserve - Picnic areas and gardens<br>
+            • Multiple smaller lookouts offering unique perspectives
+          </div>
+        </div>
+        <div class="text-card">
+          <div class="text-card-title">Difficulty & Duration</div>
+          <div class="text-card-content">
+            The full walk takes 2-3 hours one way. Sections vary from easy (paved paths near lookouts) to moderate (stone steps and undulating terrain). You can walk shorter segments and use public transport to return to your starting point.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Govetts Leap Lookout Modal -->
+  <div id="govetts-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Govetts Leap Lookout</div>
+        <a href="#" class="modal-close" aria-label="Close">×</a>
+      </div>
+      <div class="modal-body">
+        <div class="text-card">
+          <div class="text-card-title">Spectacular Views</div>
+          <div class="text-card-content">
+            Govetts Leap offers one of the most dramatic views in the Blue Mountains, looking out over the vast Grose Valley. The 180-meter Bridal Veil Falls cascade down the cliff face, creating a stunning backdrop.
+          </div>
+        </div>
+        <div class="text-card">
+          <div class="text-card-title">Accessibility</div>
+          <div class="text-card-content">
+            The main lookout is wheelchair accessible with paved paths and safety railings. Several short walking tracks (5-30 minutes) branch off from the main lookout, offering different perspectives of the valley.
+          </div>
+        </div>
+        <div class="text-card">
+          <div class="text-card-title">Photography Tips</div>
+          <div class="text-card-content">
+            Best light conditions are mid-morning to early afternoon. Bring a wide-angle lens to capture the full valley vista. The waterfall is most impressive after rain, typically from spring through autumn.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
